@@ -1,36 +1,104 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# deerngo-web
 
-## Getting Started
+Next.js frontend scaffold for **Deerngo Bot — Viewer Relationship Management
+(VRM)**. It provides the Phase 1 public scoreboard project foundation and is
+ready for the PO-created sprint issues.
 
-First, run the development server:
+## Stack
+
+- Next.js 16.2.12 App Router
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- DaisyUI 5
+- Node.js 24 / Bun lockfile
+
+## Quick start
+
+From this directory:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install --frozen-lockfile
+bun run lint
+bun run typecheck
+bun run build
+bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The development server listens on **http://localhost:3008**. The starter page
+intentionally does not call the backend yet; the scoreboard API integration is
+scheduled for the Sprint 3 implementation task.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env.local` for local development:
 
-## Learn More
+| Variable | Default | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8008` | Deerngo Bot API base URL for the future scoreboard client |
 
-To learn more about Next.js, take a look at the following resources:
+For the homelab Docker network, Compose defaults this to
+`http://deerngo-bot:8008`. The browser-facing value must be reachable from the
+browser when client-side fetching is enabled.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+app/layout.tsx              Metadata and Deerngo theme root
+app/page.tsx                Setup landing page for the frontend repository
+app/globals.css             Tailwind 4 + DaisyUI 5 theme
+Dockerfile                  Standalone Next.js production image
+docker-compose.yml          Homelab deployment scaffold
+```
 
-## Deploy on Vercel
+## Docker
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+docker network inspect db-network
+docker compose --env-file .env.local up -d --build
+docker compose ps
+curl http://localhost:3008/
+docker compose down
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The external `db-network` is shared with `deerngo-bot`; the frontend does not
+create or own a database container.
+
+## Design contract
+
+The setup page follows the shared Deerngo style guide:
+
+- Forest green primary (`#2D6A4F`)
+- Warm amber accent (`#D4A017`)
+- Deer brand mark (`🦌`)
+- Responsive layout foundation
+- DaisyUI theme named `deerngo`
+
+The scoreboard components, loading/empty/error states, and API integration are
+implementation work after setup.
+
+## Repository workflow
+
+`main` is the stable line and `develop` is the integration branch. Planned
+frontend branches include:
+
+```text
+feat/sprint1-project-setup
+feat/sprint3-scoreboard-ui
+```
+
+Use Conventional Commits, for example:
+
+```text
+chore(setup): scaffold scoreboard frontend
+```
+
+No GitHub remote is configured by this setup step. Add the remote and push
+`main`/`develop` when the repository location has been confirmed.
+
+## Shared specification
+
+The source API contract, style guide, architecture, and phase plan remain in:
+`F:\projects\project_spec\external_spec\deerngo_bot`.
+
+

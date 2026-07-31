@@ -1,0 +1,28 @@
+services:
+  deerngo-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: deerngo-web:local
+    container_name: deerngo-web
+    restart: unless-stopped
+    ports:
+      - "3008:3008"
+    environment:
+      NODE_ENV: production
+      PORT: "3008"
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://deerngo-bot:8008}
+    networks:
+      - db-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--output-document=-", "http://127.0.0.1:3008/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+networks:
+  db-network:
+    external: true
+
+
